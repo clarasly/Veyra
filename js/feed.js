@@ -1,5 +1,6 @@
 /* =========================================================
    FEED.JS — Feed em tempo real (Firestore) + busca de capas
+             + clique no perfil + comentários ao vivo
    ========================================================= */
 
 window.VeyraFeed = (function () {
@@ -20,6 +21,12 @@ window.VeyraFeed = (function () {
     let reviewsLoaded = false;
     let reviewsError = '';
     const likeBusyIds = new Set();
+
+    // Estado dos comentários ao vivo
+    const openCommentsIds = new Set();
+    const commentsCache = new Map();
+    const commentUnsubs = new Map();
+    const commentBusyIds = new Set();
 
     let pendingCover = '';
     let coverSource = 'none';
@@ -63,6 +70,28 @@ window.VeyraFeed = (function () {
         path.setAttribute(
             'd',
             'M12 2.4L14.92 8.32L21.45 9.27L16.73 13.87L17.84 20.37L12 17.3L6.16 20.37L7.27 13.87L2.55 9.27L9.08 8.32Z'
+        );
+        svg.appendChild(path);
+        return svg;
+    }
+
+    function createCommentIcon() {
+        const ns = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('width', '17');
+        svg.setAttribute('height', '17');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '2');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('aria-hidden', 'true');
+
+        const path = document.createElementNS(ns, 'path');
+        path.setAttribute(
+            'd',
+            'M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z'
         );
         svg.appendChild(path);
         return svg;
@@ -133,6 +162,21 @@ window.VeyraFeed = (function () {
 
     function getSearchKey(category, query) {
         return normalizeText(category) + ':' + normalizeText(query);
+    }
+
+    function openAuthorProfile(userId) {
+        if (!userId) return;
+        const session = getActiveUser();
+        if (session && session.id === userId) {
+            ui.showView('profile-view');
+            if (window.VeyraProfile && typeof window.VeyraProfile.renderProfile === 'function') {
+                window.VeyraProfile.renderProfile();
+            }
+            return;
+        }
+        if (window.VeyraProfile && typeof window.VeyraProfile.openUserProfile === 'function') {
+            window.VeyraProfile.openUserProfile(userId);
+        }
     }
 
     function compressCover(file, maxDim, quality, onDone, onError) {
@@ -621,6 +665,97 @@ window.VeyraFeed = (function () {
         }
     }
 
+    function ensureCommentsListener(reviewId) {
+        if (!fb.isConfigured || !reviewId || commentUnsubs.has(reviewId)) return;
+
+        const unsub = fb.db
+            .collection('reviews')
+            .doc(reviewId)
+            .collection('comments')
+            .orderBy('createdAt', 'asc')
+            .onSnapshot(
+                (snapshot) => {
+                    const list = snapshot.docs.map((doc) =>
+                        Object.assign({ id: doc.id }, doc.data())
+                    );
+                    commentsCache.set(reviewId, list);
+                    renderAll();
+                },
+                () => {
+                    commentsCache.set(reviewId, []);
+                }
+            );
+
+        commentUnsubs.set(reviewId, unsub);
+    }
+
+    function toggleCommentsPanel(reviewId) {
+        if (openCommentsIds.has(reviewId)) {
+            openCommentsIds.delete(reviewId);
+        } else {
+            openCommentsIds.add(reviewId);
+            ensureCommentsListener(reviewId);
+        }
+        renderAll();
+    }
+
+    async function handleAddComment(reviewId, inputEl, submitBtn) {
+        const session = getActiveUser();
+        if (!session || !fb.auth.currentUser) {
+            ui.toast('Entre na sua conta para comentar.');
+            ui.openModal('auth-modal');
+            return;
+        }
+        const text = (inputEl && inputEl.value.trim()) || '';
+        if (!text || commentBusyIds.has(reviewId)) return;
+
+        commentBusyIds.add(reviewId);
+        if (submitBtn) submitBtn.disabled = true;
+
+        try {
+            const reviewRef = fb.db.collection('reviews').doc(reviewId);
+            await reviewRef.collection('comments').add({
+                authorId: fb.auth.currentUser.uid,
+                authorName: session.name || 'Usuário Veyra',
+                authorHandle: session.handle || '@usuario',
+                authorAvatar: session.avatar || '',
+                text,
+                createdAt: fb.serverTimestamp(),
+                createdAtClient: new Date().toISOString()
+            });
+
+            if (typeof firebase !== 'undefined' && firebase.firestore && firebase.firestore.FieldValue) {
+                await reviewRef.update({
+                    commentsCount: firebase.firestore.FieldValue.increment(1)
+                });
+            }
+
+            if (inputEl) inputEl.value = '';
+        } catch (err) {
+            ui.toast('Não foi possível enviar o comentário agora.');
+        } finally {
+            commentBusyIds.delete(reviewId);
+            if (submitBtn) submitBtn.disabled = false;
+        }
+    }
+
+    async function handleDeleteComment(reviewId, commentId) {
+        const session = getActiveUser();
+        if (!session || !fb.auth.currentUser) return;
+
+        try {
+            const reviewRef = fb.db.collection('reviews').doc(reviewId);
+            await reviewRef.collection('comments').doc(commentId).delete();
+            if (typeof firebase !== 'undefined' && firebase.firestore && firebase.firestore.FieldValue) {
+                await reviewRef.update({
+                    commentsCount: firebase.firestore.FieldValue.increment(-1)
+                });
+            }
+        } catch (err) {
+            ui.toast('Não foi possível excluir o comentário.');
+        }
+    }
+
     async function handleDeleteClick(reviewId) {
         const session = getActiveUser();
         if (!session || !fb.auth.currentUser) return;
@@ -648,6 +783,106 @@ window.VeyraFeed = (function () {
         }
     }
 
+    function createCommentsSection(review, currentUser) {
+        const section = document.createElement('div');
+        section.className = 'review-comments-section';
+
+        const listEl = document.createElement('div');
+        listEl.className = 'comments-list';
+
+        const comments = commentsCache.get(review.id);
+        if (!comments) {
+            const loading = document.createElement('p');
+            loading.className = 'comments-empty';
+            loading.textContent = 'Carregando comentários...';
+            listEl.appendChild(loading);
+        } else if (comments.length === 0) {
+            const empty = document.createElement('p');
+            empty.className = 'comments-empty';
+            empty.textContent = 'Nenhum comentário ainda. Seja o primeiro!';
+            listEl.appendChild(empty);
+        } else {
+            comments.forEach((c) => {
+                const cAuthor = resolveAuthor(c);
+                const item = document.createElement('div');
+                item.className = 'comment-item';
+
+                const avatarBtn = document.createElement('button');
+                avatarBtn.type = 'button';
+                avatarBtn.className = 'comment-author-trigger';
+                avatarBtn.addEventListener('click', () => openAuthorProfile(c.authorId));
+                avatarBtn.appendChild(createAvatarElement(cAuthor));
+
+                const content = document.createElement('div');
+                content.className = 'comment-content';
+
+                const meta = document.createElement('div');
+                meta.className = 'comment-meta';
+
+                const nameBtn = document.createElement('button');
+                nameBtn.type = 'button';
+                nameBtn.className = 'comment-author-name';
+                nameBtn.textContent = cAuthor.name;
+                nameBtn.addEventListener('click', () => openAuthorProfile(c.authorId));
+
+                const time = document.createElement('span');
+                time.className = 'comment-time';
+                time.textContent = formatRelativeTime(c.createdAt, c.createdAtClient);
+
+                meta.appendChild(nameBtn);
+                meta.appendChild(time);
+
+                if (currentUser && c.authorId === currentUser.id) {
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.className = 'comment-delete-btn';
+                    delBtn.textContent = 'Excluir';
+                    delBtn.addEventListener('click', () => handleDeleteComment(review.id, c.id));
+                    meta.appendChild(delBtn);
+                }
+
+                const text = document.createElement('p');
+                text.className = 'comment-text';
+                text.textContent = c.text || '';
+
+                content.appendChild(meta);
+                content.appendChild(text);
+
+                item.appendChild(avatarBtn);
+                item.appendChild(content);
+                listEl.appendChild(item);
+            });
+        }
+
+        const form = document.createElement('form');
+        form.className = 'comment-form';
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'comment-input';
+        input.placeholder = currentUser
+            ? 'Escreva um comentário...'
+            : 'Entre na sua conta para comentar...';
+        input.maxLength = 280;
+
+        const submitBtn = document.createElement('button');
+        submitBtn.type = 'submit';
+        submitBtn.className = 'btn-primary comment-submit-btn';
+        submitBtn.textContent = 'Enviar';
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            handleAddComment(review.id, input, submitBtn);
+        });
+
+        form.appendChild(input);
+        form.appendChild(submitBtn);
+
+        section.appendChild(listEl);
+        section.appendChild(form);
+        return section;
+    }
+
     function createReviewCard(review, currentUser) {
         const author = resolveAuthor(review);
         const likes = Array.isArray(review.likes) ? review.likes : [];
@@ -655,6 +890,11 @@ window.VeyraFeed = (function () {
         const isOwner = Boolean(currentUser && review.authorId && review.authorId === currentUser.id);
         const isConfirmingDelete = pendingDeleteId === review.id;
         const hasCover = isSafeCoverSrc(review.cover);
+        const isCommentsOpen = openCommentsIds.has(review.id);
+        const liveComments = commentsCache.get(review.id);
+        const commentsCount = Array.isArray(liveComments)
+            ? liveComments.length
+            : Math.max(0, Number(review.commentsCount) || 0);
 
         const card = document.createElement('article');
         card.className = 'review-card';
@@ -663,8 +903,11 @@ window.VeyraFeed = (function () {
         const header = document.createElement('div');
         header.className = 'review-card-header';
 
-        const authorWrap = document.createElement('div');
-        authorWrap.className = 'review-author';
+        const authorWrap = document.createElement('button');
+        authorWrap.type = 'button';
+        authorWrap.className = 'review-author review-author-link';
+        authorWrap.setAttribute('aria-label', 'Ver perfil de ' + author.name);
+        authorWrap.addEventListener('click', () => openAuthorProfile(review.authorId));
         authorWrap.appendChild(createAvatarElement(author));
 
         const authorMeta = document.createElement('div');
@@ -776,6 +1019,20 @@ window.VeyraFeed = (function () {
         likeBtn.addEventListener('click', () => handleToggleLike(review.id));
         footer.appendChild(likeBtn);
 
+        const commentBtn = document.createElement('button');
+        commentBtn.type = 'button';
+        commentBtn.className = 'review-action-btn comment-btn' + (isCommentsOpen ? ' is-active' : '');
+        commentBtn.setAttribute('aria-expanded', String(isCommentsOpen));
+        commentBtn.setAttribute('aria-label', 'Abrir comentários');
+        commentBtn.appendChild(createCommentIcon());
+
+        const commentCount = document.createElement('span');
+        commentCount.textContent = String(commentsCount);
+        commentBtn.appendChild(commentCount);
+
+        commentBtn.addEventListener('click', () => toggleCommentsPanel(review.id));
+        footer.appendChild(commentBtn);
+
         if (isOwner) {
             const deleteBtn = document.createElement('button');
             deleteBtn.type = 'button';
@@ -794,6 +1051,10 @@ window.VeyraFeed = (function () {
         card.appendChild(header);
         card.appendChild(body);
         card.appendChild(footer);
+
+        if (isCommentsOpen) {
+            card.appendChild(createCommentsSection(review, currentUser));
+        }
 
         return card;
     }
@@ -1218,6 +1479,7 @@ window.VeyraFeed = (function () {
                         rating,
                         text,
                         likes: [],
+                        commentsCount: 0,
                         createdAt: fb.serverTimestamp(),
                         createdAtClient: new Date().toISOString()
                     });

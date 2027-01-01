@@ -167,43 +167,74 @@
             <div class="profile-card">
                 <div class="profile-header">
                     <div class="profile-avatar-wrap">
+                        <div class="profile-stats-row">
+                <div class="profile-stat">
+                    <strong id="profile-followers-count">0</strong>
+                    <span>Seguidores</span>
+                </div>
+                <div class="profile-stat">
+                    <strong id="profile-following-count">0</strong>
+                    <span>Seguindo</span>
+                </div>
+            </div>
                         <div class="profile-avatar-placeholder" aria-hidden="true">V</div>
                     </div>
                     <div class="profile-info">
                         <div class="profile-title-row">
-                            <div>
+                   <div>
                                 <h1 id="profile-name" class="page-title">Seu Nome</h1>
                                 <span class="handle">@seuusuario</span>
                             </div>
                             <button type="button" class="btn-secondary" id="edit-profile-btn" data-placeholder="A edição de perfil entra no Bloco 2 e 3.">Editar perfil</button>
                         </div>
                         <p class="profile-bio">Faça login para personalizar sua biografia, sua foto e seus favoritos de todos os tempos.</p>
+                        <div class="profile-stats-row">
+                            <div class="profile-stat">
+                                <strong id="profile-followers-count">0</strong>
+                                <span>Seguidores</span>
+                            </div>
+                            <div class="profile-stat">
+                                <strong id="profile-following-count">0</strong>
+                                <span>Seguindo</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
-
                 <div class="profile-tabs" role="tablist">
                     <button type="button" class="p-tab-btn active" data-profile-tab="favoritos">Favoritos</button>
                     <button type="button" class="p-tab-btn" data-profile-tab="minhas-resenhas">Minhas resenhas</button>
                 </div>
 
-                <div class="top-grid" id="profile-favorites-panel">
-                    <div class="top1-box">
-                        <span class="top1-label">Filme favorito</span>
-                        <p class="top1-value">A definir</p>
+               <div id="profile-favorites-panel">
+                <section class="fav-section" data-fav-cat="filme">
+                    <div class="fav-section-header">
+                        <h3 class="fav-section-title">Filmes favoritos</h3>
+                        <button type="button" class="fav-add-btn" onclick="window.VeyraProfile && window.VeyraProfile.openFavCatModal && window.VeyraProfile.openFavCatModal('filme')" title="Editar filmes favoritos" aria-label="Editar filmes favoritos">+</button>
                     </div>
-                    <div class="top1-box">
-                        <span class="top1-label">Série favorita</span>
-                        <p class="top1-value">A definir</p>
+                    <div class="fav-grid-3" id="fav-grid-filme"></div>
+                </section>
+                <section class="fav-section" data-fav-cat="serie">
+                    <div class="fav-section-header">
+                        <h3 class="fav-section-title">Séries favoritas</h3>
+                        <button type="button" class="fav-add-btn" onclick="window.VeyraProfile && window.VeyraProfile.openFavCatModal && window.VeyraProfile.openFavCatModal('serie')" title="Editar séries favoritas" aria-label="Editar séries favoritas">+</button>
                     </div>
-                    <div class="top1-box">
-                        <span class="top1-label">Livro favorito</span>
-                        <p class="top1-value">A definir</p>
+                    <div class="fav-grid-3" id="fav-grid-serie"></div>
+                </section>
+                <section class="fav-section" data-fav-cat="livro">
+                    <div class="fav-section-header">
+                        <h3 class="fav-section-title">Livros preferidos</h3>
+                        <button type="button" class="fav-add-btn" onclick="window.VeyraProfile && window.VeyraProfile.openFavCatModal && window.VeyraProfile.openFavCatModal('livro')" title="Editar livros preferidos" aria-label="Editar livros preferidos">+</button>
                     </div>
-                    <div class="top1-box">
-                        <span class="top1-label">Música favorita</span>
-                        <p class="top1-value">A definir</p>
+                    <div class="fav-grid-3" id="fav-grid-livro"></div>
+                </section>
+                <section class="fav-section" data-fav-cat="musica">
+                    <div class="fav-section-header">
+                        <h3 class="fav-section-title">Músicas preferidas</h3>
+                        <button type="button" class="fav-add-btn" onclick="window.VeyraProfile && window.VeyraProfile.openFavCatModal && window.VeyraProfile.openFavCatModal('musica')" title="Editar músicas preferidas" aria-label="Editar músicas preferidas">+</button>
                     </div>
-                </div>
+                    <div class="fav-grid-3" id="fav-grid-musica"></div>
+                </section>
+            </div>
                 <div class="feed-list is-hidden" id="profile-reviews-panel"></div>
             </div>
         </section>
@@ -420,9 +451,8 @@
             </form>
         </div>
     </div>
-
-    <!-- =========================================================
-         MODAL 3: EDITAR PERFIL (AVATAR E FAVORITOS)
+<!-- =========================================================
+         MODAL 3: EDITAR PERFIL (AVATAR, NOME, @ E BIO)
          ========================================================= -->
     <div id="edit-profile-modal" class="modal-backdrop" aria-hidden="true">
         <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="edit-profile-title">
@@ -459,28 +489,13 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="edit-bio">Biografia</label>
-                    <textarea id="edit-bio" rows="2" placeholder="Escreva algo sobre você..."></textarea>
+                    <label for="edit-handle">Usuário (@)</label>
+                    <input type="text" id="edit-handle" placeholder="@seuusuario" maxlength="25" required>
                 </div>
 
-                <h3 class="form-section-title">Seus favoritos (Top 1 de cada)</h3>
-                <div class="favorites-edit-grid">
-                    <div class="form-group">
-                        <label for="edit-top-movie">Filme favorito</label>
-                        <input type="text" id="edit-top-movie" placeholder="Ex: Interestelar">
-                    </div>
-                    <div class="form-group">
-                        <label for="edit-top-show">Série favorita</label>
-                        <input type="text" id="edit-top-show" placeholder="Ex: Breaking Bad">
-                    </div>
-                    <div class="form-group">
-                        <label for="edit-top-book">Livro favorito</label>
-                        <input type="text" id="edit-top-book" placeholder="Ex: O Príncipe Cruel">
-                    </div>
-                    <div class="form-group">
-                        <label for="edit-top-music">Música favorita</label>
-                        <input type="text" id="edit-top-music" placeholder="Ex: Idiota">
-                    </div>
+                <div class="form-group">
+                    <label for="edit-bio">Biografia</label>
+                    <textarea id="edit-bio" rows="2" placeholder="Escreva algo sobre você..."></textarea>
                 </div>
 
                 <div class="modal-footer">
@@ -500,7 +515,7 @@
     <script src="js/ui.js"></script>
     <script src="js/catalog.js"></script>
     <script src="js/auth.js"></script>
-    <script src="js/profile.js"></script>
+    <script src="js/profile.js?v=2.1"></script>
     <script src="js/feed.js"></script>
 </body>
 </html>

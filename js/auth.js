@@ -100,8 +100,7 @@ window.VeyraAuth = (function () {
         }
         return 'Não foi possível concluir agora. Confira sua conexão e tente novamente.';
     }
-
-    function toSafeSession(profileDoc, fbUser) {
+function toSafeSession(profileDoc, fbUser) {
         const top1 = (profileDoc && profileDoc.top1) || {};
         return {
             id: fbUser.uid,
@@ -115,7 +114,8 @@ window.VeyraAuth = (function () {
                 serie: top1.serie || '',
                 livro: top1.livro || '',
                 musica: top1.musica || ''
-            }
+            },
+            favorites: (profileDoc && profileDoc.favorites) || {}
         };
     }
 
@@ -127,10 +127,11 @@ window.VeyraAuth = (function () {
             bio: 'Explorando obras na comunidade Veyra.',
             avatar: avatar || '',
             top1: { filme: '', serie: '', livro: '', musica: '' },
+            favorites: { filme: [], serie: [], livro: [], musica: [] },
             createdAt: fb.serverTimestamp()
         };
     }
-
+    
     function syncAuthMenu(user) {
         const openAuthBtn = document.getElementById('open-auth-btn');
         const logoutBtn = document.getElementById('logout-btn');
