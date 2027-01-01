@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Veyra — Comunidade de Resenhas</title>
+
+    <!-- Fontes: Fraunces (títulos) + DM Sans (textos e UI) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&display=swap" rel="stylesheet">
+
+    <!-- CSS dividido por responsabilidade -->
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+
+    <!-- Tela de abertura (2,5s + transição suave de 0,8s) -->
+    <div id="splash-screen" class="splash-screen" aria-label="Carregando Veyra">
+        <div class="splash-content">
+            <img src="img/logo-veyra-original.png" alt="Veyra" class="brand-logo splash-logo">
+            <span class="logo-fallback splash-wordmark">Veyra</span>
+            <p class="splash-tagline">Filmes, séries, livros e músicas em um só lugar</p>
+            <div class="splash-bar" aria-hidden="true">
+                <span class="splash-bar-fill"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Barra do topo (no celular a busca desce para a 2ª linha) -->
+    <header class="top-bar">
+        <a href="#feed" id="logo-home" class="logo-wrapper" data-view="feed-view" aria-label="Ir para o início">
+    <img src="img/logo-veyra-dark-mode.png" alt="Veyra" class="brand-logo header-logo logo-dark-theme">
+    <img src="img/logo-veyra-original.png" alt="Veyra" class="brand-logo header-logo logo-light-theme">
+    <span class="logo-fallback header-wordmark">Veyra</span>
+</a>
+
+        <div class="search-box">
+            <input type="search" id="search-input" class="search-input" placeholder="Buscar filmes, séries, livros...">
+            <button type="button" class="search-btn" aria-label="Buscar">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+            </button>
+        </div>
+
+        <button type="button" class="icon-btn hamburger-btn" id="hamburger-btn" aria-label="Abrir menu" aria-controls="side-drawer" aria-expanded="false">
+            <span class="hamburger-icon" aria-hidden="true">
+                <span></span>
+                <span></span>
+                <span></span>
+            </span>
+        </button>
+    </header>
+
+    <!-- Fundo escuro atrás do menu lateral -->
+    <div class="drawer-overlay" id="drawer-overlay" aria-hidden="true"></div>
+
+    <!-- Menu lateral (Drawer) -->
+    <aside class="side-drawer" id="side-drawer" aria-label="Menu principal" aria-hidden="true">
+        <div class="drawer-header">
+            <h2 class="drawer-title">Menu</h2>
+            <button type="button" class="icon-btn close-drawer-btn" id="close-drawer-btn" aria-label="Fechar menu">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+
+        <nav class="drawer-nav">
+            <a href="#feed" class="drawer-item is-active" id="nav-feed" data-view="feed-view">
+                <svg class="drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 10.5L12 3l9 7.5"></path>
+                    <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path>
+                </svg>
+                <span>Início</span>
+            </a>
+
+            <a href="#perfil" class="drawer-item" id="nav-profile" data-view="profile-view">
+                <svg class="drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="8" r="4"></circle>
+                    <path d="M4 20c0-3.8 3.6-6.5 8-6.5s8 2.7 8 6.5"></path>
+                </svg>
+                <span>Meu Perfil</span>
+            </a>
+
+            <a href="#configuracoes" class="drawer-item" id="nav-settings" data-view="settings-view">
+                <svg class="drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+                <span>Configurações</span>
+            </a>
+
+            <a href="#apoie" class="drawer-item highlight-butter" id="support-btn" data-placeholder="A área de apoio ao projeto entra depois.">
+                <svg class="drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+                <span>Apoie o Projeto</span>
+            </a>
+
+            <div class="drawer-divider"></div>
+
+            <!-- Visível quando NÃO está logado -->
+            <button type="button" class="drawer-item" id="open-auth-btn" data-placeholder="Botão Entrar funcionando! O modal chega no Bloco 2.">
+                <svg class="drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                    <polyline points="10 17 15 12 10 7"></polyline>
+                    <line x1="15" y1="12" x2="3" y2="12"></line>
+                </svg>
+                <span>Entrar / Criar Conta</span>
+            </button>
+
+            <!-- Visível quando JÁ está logado -->
+            <button type="button" class="drawer-item danger is-hidden" id="logout-btn">
+                <svg class="drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                    <polyline points="16 17 21 12 16 7"></polyline>
+                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                </svg>
+                <span>Sair da Conta</span>
+            </button>
+        </nav>
+    </aside>
+
+    <!-- Conteúdo principal -->
+    <main class="main-container">
+
+        <!-- TELA 1: FEED -->
+        <section id="feed-view" class="view active" aria-labelledby="feed-heading">
+            <div class="view-header">
+                <div>
+                    <p class="eyebrow">Comunidade Veyra</p>
+                    <h1 id="feed-heading" class="page-title">Resenhas recentes</h1>
+                </div>
+                <button type="button" class="btn-primary" id="open-review-btn" data-placeholder="O modal de Nova Resenha entra no Bloco 2.">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    <span>Nova resenha</span>
+                </button>
+            </div>
+
+            <div class="chip-row" id="filter-chips" role="tablist" aria-label="Filtrar por categoria">
+                <button type="button" class="chip active" data-category="todos">Todos</button>
+                <button type="button" class="chip" data-category="filme">Filmes</button>
+                <button type="button" class="chip" data-category="serie">Séries</button>
+                <button type="button" class="chip" data-category="livro">Livros</button>
+                <button type="button" class="chip" data-category="musica">Músicas</button>
+            </div>
+
+            <div class="feed-list" id="feed-list">
+                <div class="empty-state">
+                    <h2 class="empty-title">Estrutura pronta para decolar</h2>
+                    <p class="empty-text">No Bloco 4, suas resenhas, estrelas clicáveis, curtidas, busca em tempo real e filtros entram exatamente aqui.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- TELA 2: MEU PERFIL -->
+        <section id="profile-view" class="view" aria-labelledby="profile-name">
+            <div class="profile-card">
+                <div class="profile-header">
+                    <div class="profile-avatar-wrap">
+                        <div class="profile-avatar-placeholder" aria-hidden="true">V</div>
+                    </div>
+                    <div class="profile-info">
+                        <div class="profile-title-row">
+                            <div>
+                                <h1 id="profile-name" class="page-title">Seu Nome</h1>
+                                <span class="handle">@seuusuario</span>
+                            </div>
+                            <button type="button" class="btn-secondary" id="edit-profile-btn" data-placeholder="A edição de perfil entra no Bloco 2 e 3.">Editar perfil</button>
+                        </div>
+                        <p class="profile-bio">Faça login para personalizar sua biografia, sua foto e seus favoritos de todos os tempos.</p>
+                    </div>
+                </div>
+
+                <div class="profile-tabs" role="tablist">
+                    <button type="button" class="p-tab-btn active" data-profile-tab="favoritos">Favoritos</button>
+                    <button type="button" class="p-tab-btn" data-profile-tab="minhas-resenhas">Minhas resenhas</button>
+                </div>
+
+                <div class="top-grid" id="profile-favorites-panel">
+                    <div class="top1-box">
+                        <span class="top1-label">Filme favorito</span>
+                        <p class="top1-value">A definir</p>
+                    </div>
+                    <div class="top1-box">
+                        <span class="top1-label">Série favorita</span>
+                        <p class="top1-value">A definir</p>
+                    </div>
+                    <div class="top1-box">
+                        <span class="top1-label">Livro favorito</span>
+                        <p class="top1-value">A definir</p>
+                    </div>
+                    <div class="top1-box">
+                        <span class="top1-label">Música favorita</span>
+                        <p class="top1-value">A definir</p>
+                    </div>
+                </div>
+                <div class="feed-list is-hidden" id="profile-reviews-panel"></div>
+            </div>
+        </section>
+
+        <!-- TELA 3: CONFIGURAÇÕES -->
+        <section id="settings-view" class="view" aria-labelledby="settings-heading">
+            <div class="view-header">
+                <div>
+                    <p class="eyebrow">Preferências</p>
+                    <h1 id="settings-heading" class="page-title">Configurações</h1>
+                </div>
+            </div>
+
+            <div class="settings-card">
+                <h2 class="settings-group-title">Aparência</h2>
+                <label class="setting-row" for="light-mode-toggle">
+                    <div class="setting-text">
+                        <strong class="setting-label">Modo claro</strong>
+                        <span class="setting-desc">Alterna do tema preto (padrão) para o visual claro. Sua escolha fica salva.</span>
+                    </div>
+                    <span class="switch">
+                        <input type="checkbox" id="light-mode-toggle">
+                        <span class="switch-slider" aria-hidden="true"></span>
+                    </span>
+                </label>
+            </div>
+
+            <div class="settings-card">
+                <h2 class="settings-group-title">Sobre</h2>
+                <div class="setting-row static">
+                    <p class="attribution-note">
+                    Dados e pôsteres de filmes e séries fornecidos pelo TMDB. Este projeto utiliza a API do TMDB, mas não é endossado nem certificado pelo TMDB.
+                </p>
+                    <div class="setting-text">
+                        <strong class="setting-label">Veyra 2.0</strong>
+                        <span class="setting-desc">Bloco 1.1: tema preto padrão, logo maior e ajuste para celular.</span>
+                    </div>
+                    <span class="version-badge">v2.0 · B1</span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Avisos rápidos (toasts) -->
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- =========================================================
+         MODAL 1: AUTENTICAÇÃO (ENTRAR / CADASTRAR / RECUPERAR)
+         ========================================================= -->
+    <div id="auth-modal" class="modal-backdrop" aria-hidden="true">
+        <div class="modal-content auth-modal-box" role="dialog" aria-modal="true" aria-label="Autenticação">
+            <button type="button" class="modal-close" aria-label="Fechar">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+
+            <div class="auth-tabs" role="tablist">
+                <button type="button" class="auth-tab active" id="tab-login" role="tab" aria-selected="true">Entrar</button>
+                <button type="button" class="auth-tab" id="tab-register" role="tab" aria-selected="false">Criar conta</button>
+            </div>
+
+            <!-- Formulário: Entrar -->
+            <form id="login-form" class="auth-form active">
+                <div class="form-group">
+                    <label for="login-email">E-mail ou @usuario</label>
+                    <input type="text" id="login-email" required placeholder="seuemail@exemplo.com ou @seuusuario">
+                </div>
+                <div class="form-group">
+                    <div class="label-row">
+                        <label for="login-password">Senha</label>
+                        <button type="button" class="link-btn" id="to-forgot-btn">Esqueceu a senha?</button>
+                    </div>
+                    <input type="password" id="login-password" required placeholder="Digite sua senha">
+                </div>
+                <div id="login-alert" class="form-alert is-hidden"></div>
+                <button type="submit" class="btn-primary w-full">Entrar na comunidade</button>
+            </form>
+
+            <!-- Formulário: Criar Conta -->
+            <form id="register-form" class="auth-form">
+                <div class="form-group">
+                    <label for="reg-name">Nome completo</label>
+                    <input type="text" id="reg-name" required placeholder="Ex: Clara Silva">
+                </div>
+                <div class="form-group">
+                    <label for="reg-handle">Nome de usuário (@)</label>
+                    <input type="text" id="reg-handle" required placeholder="Ex: clara_silva">
+                </div>
+                <div class="form-group">
+                    <label for="reg-email">E-mail</label>
+                    <input type="email" id="reg-email" required placeholder="seuemail@exemplo.com">
+                </div>
+                <div class="form-group">
+                    <label for="reg-password">Senha</label>
+                    <input type="password" id="reg-password" required minlength="6" placeholder="Mínimo 6 caracteres">
+                </div>
+                <div id="reg-alert" class="form-alert is-hidden"></div>
+                <button type="submit" class="btn-primary w-full">Criar minha conta</button>
+            </form>
+
+            <!-- Formulário: Recuperar Senha -->
+            <form id="forgot-form" class="auth-form">
+                <h3 class="auth-subtitle">Recuperar senha</h3>
+                <p class="auth-desc">Digite seu e-mail cadastrado para receber as instruções de redefinição.</p>
+                <div class="form-group">
+                    <label for="forgot-email">E-mail cadastrado</label>
+                    <input type="email" id="forgot-email" required placeholder="seuemail@exemplo.com">
+                </div>
+                <div id="forgot-alert" class="form-alert is-hidden"></div>
+                <button type="submit" class="btn-primary w-full">Enviar instruções</button>
+                <button type="button" class="btn-link-back" id="back-to-login">Voltar para o login</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL 2: NOVA RESENHA (ESTRELAS E CATEGORIA)
+         ========================================================= -->
+    <div id="review-modal" class="modal-backdrop" aria-hidden="true">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="review-modal-title">
+            <button type="button" class="modal-close" aria-label="Fechar">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+            <h2 id="review-modal-title" class="modal-title-heading">Nova resenha</h2>
+
+            <form id="review-form">
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label for="review-category">Categoria</label>
+                        <select id="review-category" required>
+                            <option value="Filme">Filme</option>
+                            <option value="Série">Série</option>
+                            <option value="Livro">Livro</option>
+                            <option value="Música">Música</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Sua nota</label>
+                        <div class="star-rating-picker" id="star-picker" role="radiogroup" aria-label="Avaliação de 1 a 5 estrelas">
+                            <button type="button" data-val="1" class="star-btn" aria-label="1 estrela">★</button>
+                            <button type="button" data-val="2" class="star-btn" aria-label="2 estrelas">★</button>
+                            <button type="button" data-val="3" class="star-btn" aria-label="3 estrelas">★</button>
+                            <button type="button" data-val="4" class="star-btn" aria-label="4 estrelas">★</button>
+                            <button type="button" data-val="5" class="star-btn" aria-label="5 estrelas">★</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="review-title">Título da obra</label>
+                    <div class="catalog-search-field" id="catalog-search-field">
+                        <div class="catalog-search-row">
+                            <input
+                                type="text"
+                                id="review-title"
+                                required
+                                autocomplete="off"
+                                placeholder="Digite para buscar capa (ex: Interestelar, O Príncipe Cruel...)"
+                            >
+                            <button type="button" class="btn-secondary catalog-search-btn" id="catalog-search-btn">
+                                Buscar
+                            </button>
+                        </div>
+                        <div
+                            id="catalog-results"
+                            class="catalog-dropdown is-hidden"
+                            role="listbox"
+                            aria-label="Resultados do catálogo"
+                        ></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Capa da obra</label>
+                    <div class="cover-picker">
+                        <div class="cover-preview-box is-empty" id="review-cover-preview-box">
+                            <img id="review-cover-preview" class="cover-preview-img is-hidden" alt="Prévia da capa">
+                            <span class="cover-preview-placeholder" id="review-cover-placeholder">Sem capa</span>
+                        </div>
+                        <div class="cover-picker-controls">
+                            <span class="cover-status-text" id="cover-status-text">Digite o título acima para buscar a capa automaticamente.</span>
+                            <button type="button" class="btn-link-danger is-hidden" id="remove-cover-btn">Remover capa</button>
+
+                            <details class="manual-cover-details" id="manual-cover-details">
+                                <summary>Não achou? Enviar imagem ou colar link</summary>
+                                <div class="manual-cover-body">
+                                    <label for="review-cover-file" class="btn-secondary btn-upload">
+                                        <span>Enviar imagem</span>
+                                        <input type="file" id="review-cover-file" accept="image/*">
+                                    </label>
+                                    <input type="url" id="review-cover-url" placeholder="Ou cole um link https:// da imagem">
+                                </div>
+                            </details>
+                        </div>
+                    </div>
+                </div>
+                
+
+                <div class="form-group">
+                    <label for="review-text">Sua resenha</label>
+                    <textarea id="review-text" required rows="5" placeholder="O que você achou dessa obra? Escreva livremente..."></textarea>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary modal-cancel">Cancelar</button>
+                    <button type="submit" class="btn-primary">Publicar resenha</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL 3: EDITAR PERFIL (AVATAR E FAVORITOS)
+         ========================================================= -->
+    <div id="edit-profile-modal" class="modal-backdrop" aria-hidden="true">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="edit-profile-title">
+            <button type="button" class="modal-close" aria-label="Fechar">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+            <h2 id="edit-profile-title" class="modal-title-heading">Editar perfil</h2>
+
+            <form id="edit-profile-form">
+                <div class="avatar-upload-section">
+                    <div class="avatar-preview-container">
+                        <img
+                            id="edit-avatar-preview"
+                            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23047857'/%3E%3Ctext x='50' y='63' text-anchor='middle' font-family='Georgia,serif' font-size='46' fill='%23ffffff'%3EV%3C/text%3E%3C/svg%3E"
+                            alt="Prévia do Avatar"
+                            class="avatar-edit-img"
+                        >
+                    </div>
+                    <div class="avatar-upload-controls">
+                        <label for="avatar-file-input" class="btn-secondary btn-upload">
+                            <span>Trocar foto</span>
+                            <input type="file" id="avatar-file-input" accept="image/*">
+                        </label>
+                        <button type="button" class="btn-link-danger" id="remove-avatar-btn">Remover foto</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-name">Nome de exibição</label>
+                    <input type="text" id="edit-name" required placeholder="Seu nome">
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-bio">Biografia</label>
+                    <textarea id="edit-bio" rows="2" placeholder="Escreva algo sobre você..."></textarea>
+                </div>
+
+                <h3 class="form-section-title">Seus favoritos (Top 1 de cada)</h3>
+                <div class="favorites-edit-grid">
+                    <div class="form-group">
+                        <label for="edit-top-movie">Filme favorito</label>
+                        <input type="text" id="edit-top-movie" placeholder="Ex: Interestelar">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-top-show">Série favorita</label>
+                        <input type="text" id="edit-top-show" placeholder="Ex: Breaking Bad">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-top-book">Livro favorito</label>
+                        <input type="text" id="edit-top-book" placeholder="Ex: O Príncipe Cruel">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-top-music">Música favorita</label>
+                        <input type="text" id="edit-top-music" placeholder="Ex: Idiota">
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary modal-cancel">Cancelar</button>
+                    <button type="submit" class="btn-primary">Salvar alterações</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts em ordem fixa -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/catalog.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/profile.js"></script>
+    <script src="js/feed.js"></script>
+</body>
+</html>

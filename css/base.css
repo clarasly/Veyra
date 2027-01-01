@@ -1,0 +1,125 @@
+/* =========================================================
+   BASE.CSS — Fontes, paleta preta padrão, tema claro e reset
+   ========================================================= */
+
+:root {
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+
+    /* Padrão: Tema Preto com destaques em Esmeralda */
+    --bg: #080909;
+    --surface: #111313;
+    --surface-2: #191d1c;
+    --border: #252b29;
+    --text: #f1f5f3;
+    --text-muted: #98a49e;
+
+    --brand: #10b981;
+    --brand-hover: #34d399;
+    --brand-soft: rgba(16, 185, 129, 0.14);
+    --brand-text: #041a12;
+
+    --butter: rgba(246, 231, 173, 0.13);
+    --butter-text: #f5df94;
+    --danger: #f87171;
+    --danger-soft: rgba(248, 113, 113, 0.14);
+
+    --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.45);
+    --shadow-md: 0 18px 42px rgba(0, 0, 0, 0.65);
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 22px;
+    --radius-pill: 999px;
+
+    --header-height: 76px;
+}
+
+html[data-theme="light"] {
+    /* Opção: Tema Claro */
+    --bg: #f6f7f4;
+    --surface: #ffffff;
+    --surface-2: #edf1eb;
+    --border: #dce3d9;
+    --text: #16201b;
+    --text-muted: #5a6a61;
+
+    --brand: #047857;
+    --brand-hover: #065f46;
+    --brand-soft: #d1fae5;
+    --brand-text: #ffffff;
+
+    --butter: #f6e7ad;
+    --butter-text: #594406;
+    --danger: #b91c1c;
+    --danger-soft: #fee2e2;
+
+    --shadow-sm: 0 2px 8px rgba(22, 32, 27, 0.05);
+    --shadow-md: 0 12px 32px rgba(22, 32, 27, 0.12);
+}
+
+/* Reset limpo */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    font-family: var(--font-body);
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    min-height: 100vh;
+    min-height: 100dvh;
+    transition: background-color 0.25s ease, color 0.25s ease;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+}
+
+body.no-scroll {
+    overflow: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+    color: inherit;
+}
+
+button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Garante que o clique sempre bata no botão/link e não no ícone interno */
+button svg,
+a svg {
+    pointer-events: none;
+}
+
+img {
+    display: block;
+    max-width: 100%;
+}
+
+.is-hidden {
+    display: none !important;
+}
