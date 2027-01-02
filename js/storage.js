@@ -1,6 +1,4 @@
-/* =========================================================
-   STORAGE.JS — Único lugar que conversa com o localStorage
-   ========================================================= */
+/* STORAGE.JS — Único lugar que conversa com o localStorage */
 
 window.VeyraStorage = (function () {
     const KEYS = {

@@ -1,6 +1,4 @@
-/* =========================================================
-   PROFILE.JS — Perfil v2.1: Favoritos + Visitar amigo + Seguir
-   ========================================================= */
+/* PROFILE.JS — Perfil v2.1: Favoritos + Visitar amigo + Seguir */
 
 window.VeyraProfile = (function () {
     const storage = window.VeyraStorage;
@@ -18,7 +16,7 @@ window.VeyraProfile = (function () {
     let activeFavModalCat = null;
     let activeFavDraft = [];
 
-    // Perfil atualmente exibido na tela (null = próprio perfil)
+    // Perfil atualmente exibido na tela
     let viewingUserId = null;
     let viewingUserObj = null;
     let unsubFollowers = null;
@@ -133,7 +131,7 @@ window.VeyraProfile = (function () {
         return getActiveUser();
     }
 
-    // --- Botões de Voltar / Seguir dinâmicos no cabeçalho do perfil ---
+    // --- Botões de Voltar  ---
     function ensureProfileVisitControls() {
         const profileView = document.getElementById('profile-view');
         if (!profileView) return {};
@@ -255,7 +253,7 @@ window.VeyraProfile = (function () {
         }
     }
 
-    // Abre o perfil de qualquer usuário (ex.: clicando no nome no feed)
+    // Abre o perfil de qualquer usuário 
     async function openUserProfile(uid) {
         if (!uid) return;
         const session = getActiveUser();
@@ -288,7 +286,7 @@ window.VeyraProfile = (function () {
         }
     }
 
-    // --- Modal rápido de favoritos por categoria ---
+    // --- Modal rápido de fav por categoria ---
     function ensureFavCatModal() {
         let overlay = document.getElementById('fav-cat-modal-overlay');
         if (overlay) return overlay;

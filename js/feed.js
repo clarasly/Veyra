@@ -1,7 +1,4 @@
-/* =========================================================
-   FEED.JS — Feed em tempo real (Firestore) + busca de capas
-             + clique no perfil + comentários ao vivo
-   ========================================================= */
+/* FEED.JS — Feed(Firestore) + capas + clique no perfil + comentários  */
 
 window.VeyraFeed = (function () {
     const storage = window.VeyraStorage;
@@ -995,12 +992,41 @@ window.VeyraFeed = (function () {
         metaHead.appendChild(title);
         metaHead.appendChild(starsWrap);
 
-        const text = document.createElement('p');
+       const text = document.createElement('p');
         text.className = 'review-text';
         text.textContent = review.text || '';
 
         body.appendChild(metaHead);
-        body.appendChild(text);
+
+        if (review.hasSpoiler === true) {
+            const spoilerWrap = document.createElement('div');
+            spoilerWrap.className = 'spoiler-box';
+
+            const spoilerOverlay = document.createElement('div');
+            spoilerOverlay.className = 'spoiler-overlay';
+
+            const spoilerTag = document.createElement('span');
+            spoilerTag.className = 'spoiler-badge';
+            spoilerTag.textContent = 'Contém spoiler';
+
+            const revealBtn = document.createElement('button');
+            revealBtn.type = 'button';
+            revealBtn.className = 'spoiler-reveal-btn';
+            revealBtn.textContent = 'Ver spoiler';
+            revealBtn.addEventListener('click', () => {
+                spoilerWrap.classList.add('is-revealed');
+            });
+
+            spoilerOverlay.appendChild(spoilerTag);
+            spoilerOverlay.appendChild(revealBtn);
+
+            text.classList.add('is-spoiler-hidden');
+            spoilerWrap.appendChild(text);
+            spoilerWrap.appendChild(spoilerOverlay);
+            body.appendChild(spoilerWrap);
+        } else {
+            body.appendChild(text);
+        }
 
         const footer = document.createElement('div');
         footer.className = 'review-card-footer';
@@ -1059,6 +1085,61 @@ window.VeyraFeed = (function () {
         return card;
     }
 
+    function getFilteredUsers() {
+        const query = normalizeText(searchQuery);
+        if (!query) return [];
+
+        const results = [];
+        usersMap.forEach((u, id) => {
+            const haystack = normalizeText([u.name, u.handle].join(' '));
+            if (haystack.indexOf(query) !== -1) {
+                results.push({ id, name: u.name, handle: u.handle, avatar: u.avatar });
+            }
+        });
+        return results.slice(0, 6);
+    }
+
+    function createUserSearchSection(users) {
+        const section = document.createElement('section');
+        section.className = 'user-search-results';
+
+        const heading = document.createElement('h3');
+        heading.className = 'user-search-title';
+        heading.textContent = users.length === 1 ? 'Perfil encontrado' : 'Perfis encontrados';
+        section.appendChild(heading);
+
+        const grid = document.createElement('div');
+        grid.className = 'user-search-grid';
+
+        users.forEach((u) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'user-search-card';
+            btn.addEventListener('click', () => openAuthorProfile(u.id));
+
+            btn.appendChild(createAvatarElement(u));
+
+            const info = document.createElement('div');
+            info.className = 'user-search-info';
+
+            const name = document.createElement('strong');
+            name.className = 'user-search-name';
+            name.textContent = u.name;
+
+            const handle = document.createElement('span');
+            handle.className = 'user-search-handle';
+            handle.textContent = u.handle;
+
+            info.appendChild(name);
+            info.appendChild(handle);
+            btn.appendChild(info);
+            grid.appendChild(btn);
+        });
+
+        section.appendChild(grid);
+        return section;
+    }
+
     function renderFeed() {
         const feedList = document.getElementById('feed-list');
         if (!feedList) return;
@@ -1087,10 +1168,15 @@ window.VeyraFeed = (function () {
             return;
         }
 
+        const filteredUsers = getFilteredUsers();
         const filtered = getFilteredReviews();
         const currentUser = getActiveUser();
 
-        if (reviewsCache.length === 0) {
+        if (filteredUsers.length > 0) {
+            feedList.appendChild(createUserSearchSection(filteredUsers));
+        }
+
+        if (reviewsCache.length === 0 && filteredUsers.length === 0) {
             feedList.appendChild(
                 createEmptyBox(
                     'Nenhuma resenha ainda',
@@ -1105,11 +1191,11 @@ window.VeyraFeed = (function () {
             return;
         }
 
-        if (filtered.length === 0) {
+        if (filtered.length === 0 && filteredUsers.length === 0) {
             feedList.appendChild(
                 createEmptyBox(
                     'Nada encontrado por aqui',
-                    'Nenhuma resenha combinou com essa busca ou categoria.',
+                    'Nenhum perfil ou resenha combinou com essa busca.',
                     'Limpar filtros',
                     clearFilters
                 )
@@ -1434,6 +1520,8 @@ window.VeyraFeed = (function () {
                 }
 
                 const textEl = document.getElementById('review-text');
+                const spoilerEl = document.getElementById('review-spoiler');
+                const hasSpoiler = Boolean(spoilerEl && spoilerEl.checked);
                 const starPicker = document.getElementById('star-picker');
 
                 const category = categoryEl ? categoryEl.value : 'Filme';
@@ -1478,6 +1566,7 @@ window.VeyraFeed = (function () {
                         workSubtitle: pendingWorkMeta.subtitle || '',
                         rating,
                         text,
+                        hasSpoiler,
                         likes: [],
                         commentsCount: 0,
                         createdAt: fb.serverTimestamp(),

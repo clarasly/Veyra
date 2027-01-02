@@ -1,6 +1,4 @@
-/* =========================================================
-   COMPONENTS.CSS — Botões, chips, perfil, configurações e toasts
-   ========================================================= */
+/*  COMPONENTS.CSS — Botões, chips, perfil, configurações e toasts */
 
 /* --- Botões --- */
 .btn-primary {
@@ -290,7 +288,7 @@
     flex-shrink: 0;
 }
 
-/* Interruptor (Switch) */
+/* Interruptor */
 .switch {
     position: relative;
     display: inline-block;
@@ -404,9 +402,7 @@
     }
 }
 
-/* =========================================================
-   MODAIS E FORMULÁRIOS (Bloco 2)
-   ========================================================= */
+/* MODAIS E FORMULÁRIOS  */
 .modal-backdrop {
     position: fixed;
     inset: 0;
@@ -635,7 +631,7 @@
     width: 100%;
 }
 
-/* Estrelas interativas */
+/* Estrelas  */
 .star-rating-picker {
     display: flex;
     gap: 4px;
@@ -734,7 +730,7 @@
     }
 }
 
-/* Foto real do perfil e destaque dos favoritos (Bloco 3) */
+/* Foto real do perfil e destaque dos favoritos */
 .profile-avatar-img {
     width: 84px;
     height: 84px;
@@ -749,9 +745,7 @@
     font-style: italic;
 }
 
-/* =========================================================
-   CARDS DE RESENHA E FEED (Bloco 4)
-   ========================================================= */
+/* CARDS DE RESENHA E FEED */
 .empty-cta {
     margin-top: 18px;
 }
@@ -936,9 +930,7 @@
     }
 }
 
-/* =========================================================
-   MEIA ESTRELA (Seletor e Cards)
-   ========================================================= */
+/* MEIA ESTRELA (Seletor e Cards) */
 .form-row-2 {
     grid-template-columns: 0.85fr 1.35fr;
 }
@@ -1058,9 +1050,7 @@
     }
 }
 
-/* =========================================================
-   CAPA DA OBRA (Modal Nova Resenha + Cards do Feed)
-   ========================================================= */
+/* CAPA DA OBRA (Modal Nova Resenha + Cards do Feed) */
 .cover-picker {
     display: flex;
     align-items: flex-start;
@@ -1214,9 +1204,7 @@
     }
 }
 
-/* =========================================================
-   BUSCA DE CAPAS NO CATÁLOGO (TMDB / Books / iTunes)
-   ========================================================= */
+/*  BUSCA DE CAPAS NO CATÁLOGO (TMDB / Books / iTunes) */
 .catalog-search-field {
     position: relative;
 }
@@ -1418,9 +1406,7 @@
     }
 }
 
-/* =========================================================
-   BOTÃO GOOGLE E ESTADOS DESABILITADOS (Firebase Auth)
-   ========================================================= */
+/*  BOTÃO GOOGLE E ESTADOS DESABILITADOS (Firebase Auth) */
 .google-auth-block {
     margin-top: 14px;
 }
@@ -1470,9 +1456,7 @@ button:disabled {
     cursor: not-allowed;
 }
 
-/* =========================================================
-   CAMPO EDITAR @ (mesmo visual dos outros inputs)
-   ========================================================= */
+/* CAMPO EDITAR @  */
 #edit-handle {
     width: 100%;
     min-height: 44px;
@@ -1496,9 +1480,7 @@ button:disabled {
     box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.18);
 }
 
-/* =========================================================
-   PERFIL v2.1 — Cabeçalho + Seguidores + Favoritos 3x4
-   ========================================================= */
+/* PERFIL — Cabeçalho + Seguidores + Favoritos 3x4 */
 .profile-top-row {
     display: flex;
     align-items: center;
@@ -1682,9 +1664,7 @@ button:disabled {
     border-color: var(--brand);
 }
 
-/* =========================================================
-   BOTÃO + NOS FAVORITOS (só no próprio perfil)
-   ========================================================= */
+/* BOTÃO + NOS FAVORITOS */
 .fav-section-header {
     display: flex;
     align-items: center;
@@ -1764,9 +1744,7 @@ button:disabled {
     margin-top: 14px;
 }
 
-/* =========================================================
-   ETAPA 3 — Botão Seguir + Nome clicável no feed
-   ========================================================= */
+/* 3- Botão Seguir + Nome clicável no feed */
 .review-author {
     cursor: pointer;
     border-radius: var(--radius-sm);
@@ -1985,4 +1963,588 @@ button:disabled {
     font-size: 0.85rem;
     border-radius: 999px;
     flex-shrink: 0;
+}
+
+/* Resultados de busca por perfis */
+.user-search-results {
+    margin-bottom: 18px;
+}
+
+.user-search-title {
+    margin: 0 0 10px 0;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--muted, #9ca3af);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.user-search-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+}
+
+.user-search-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 10px 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.user-search-card:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: var(--accent, #10b981);
+}
+
+.user-search-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.user-search-name {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text, #f9fafb);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.user-search-handle {
+    font-size: 0.82rem;
+    color: var(--muted, #9ca3af);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Itens injetados no menu lateral */
+.cc-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 11px 14px;
+    background: transparent;
+    border: none;
+    border-radius: 10px;
+    color: #e5e7eb;
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease;
+}
+
+.cc-menu-item:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: #f9fafb;
+}
+
+.cc-menu-mod {
+    color: #fca5a5;
+}
+
+.cc-menu-mod:hover {
+    background: rgba(248, 113, 113, 0.1);
+    color: #fecaca;
+}
+
+.cc-menu-item.is-hidden {
+    display: none !important;
+}
+
+/* Modais do catálogo comunitário e moderação */
+.cc-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 1200;
+}
+
+.cc-modal-backdrop.is-hidden {
+    display: none;
+}
+
+.cc-modal-card {
+    width: 100%;
+    max-width: 440px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #121514;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 20px;
+    color: #f9fafb;
+}
+
+.cc-mod-card {
+    max-width: 560px;
+}
+
+.cc-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.cc-modal-head h2 {
+    margin: 0;
+    font-size: 1.15rem;
+}
+
+.cc-close-btn {
+    background: none;
+    border: none;
+    color: #9ca3af;
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.cc-modal-sub {
+    margin: 6px 0 16px 0;
+    font-size: 0.85rem;
+    color: #9ca3af;
+}
+
+.cc-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.cc-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.85rem;
+    color: #d1d5db;
+}
+
+.cc-form input[type="text"],
+.cc-form input[type="url"],
+.cc-form select {
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: #1b201e;
+    color: #f9fafb;
+    font-size: 0.9rem;
+}
+
+.cc-form select option {
+    background: #121514;
+    color: #f9fafb;
+}
+
+/* Botão de enviar capa estilizado  */
+.cc-file-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.cc-file-label-text {
+    font-size: 0.85rem;
+    color: #d1d5db;
+}
+
+.cc-file-input-hidden {
+    display: none;
+}
+
+.cc-file-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1px dashed rgba(16, 185, 129, 0.45);
+    background: rgba(16, 185, 129, 0.08);
+    color: #6ee7b7;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease;
+    text-align: center;
+    word-break: break-all;
+}
+
+.cc-file-trigger:hover {
+    background: rgba(16, 185, 129, 0.16);
+    border-color: rgba(16, 185, 129, 0.8);
+}
+
+.cc-preview-wrap img {
+    width: 90px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.cc-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+/* Lista de moderação */
+.cc-mod-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.cc-mod-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.cc-mod-thumb {
+    width: 44px;
+    height: 58px;
+    object-fit: cover;
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+
+.cc-mod-thumb-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    color: #9ca3af;
+    background: rgba(255, 255, 255, 0.06);
+    text-align: center;
+}
+
+.cc-mod-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+}
+
+.cc-mod-info strong {
+    font-size: 0.92rem;
+    color: #f9fafb;
+}
+
+.cc-mod-meta,
+.cc-mod-author {
+    font-size: 0.78rem;
+    color: #9ca3af;
+}
+
+.cc-mod-del-btn {
+    background: rgba(248, 113, 113, 0.14);
+    border: 1px solid rgba(248, 113, 113, 0.35);
+    color: #fca5a5;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.cc-empty {
+    color: #9ca3af;
+    font-size: 0.9rem;
+    margin: 0;
+}
+
+/* Modal de confirmação  */
+.cc-confirm-backdrop {
+    z-index: 1300;
+}
+
+.cc-confirm-card {
+    max-width: 380px;
+    text-align: left;
+    border-color: rgba(248, 113, 113, 0.25);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+}
+
+.cc-confirm-title {
+    margin: 0 0 8px 0;
+    font-size: 1.05rem;
+    color: #f9fafb;
+}
+
+.cc-confirm-text {
+    margin: 0 0 18px 0;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: #9ca3af;
+}
+
+.cc-confirm-del-btn {
+    padding: 9px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(248, 113, 113, 0.45);
+    background: rgba(239, 68, 68, 0.18);
+    color: #fca5a5;
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.cc-confirm-del-btn:hover {
+    background: rgba(239, 68, 68, 0.3);
+    border-color: rgba(248, 113, 113, 0.75);
+}
+
+/* Linha "Contém spoiler"  */
+.spoiler-checkbox-row {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 10px;
+    width: 100%;
+    margin-top: 4px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #e5e7eb;
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+    user-select: none;
+    box-sizing: border-box;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.spoiler-checkbox-row:hover {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(16, 185, 129, 0.45);
+}
+
+.spoiler-checkbox-row input[type="checkbox"] {
+    width: 17px !important;
+    height: 17px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    flex-shrink: 0;
+    accent-color: #10b981;
+    cursor: pointer;
+}
+
+/* Área de spoiler borrada no card da resenha */
+.spoiler-box {
+    position: relative;
+    margin-top: 8px;
+    border-radius: 10px;
+    overflow: hidden;
+    min-height: 64px;
+}
+
+.spoiler-box .review-text.is-spoiler-hidden {
+    filter: blur(8px) !important;
+    -webkit-filter: blur(8px) !important;
+    user-select: none !important;
+    pointer-events: none !important;
+    transition: filter 0.25s ease;
+}
+
+.spoiler-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: rgba(14, 18, 16, 0.62);
+    padding: 12px;
+    text-align: center;
+    z-index: 2;
+    transition: opacity 0.2s ease;
+}
+
+.spoiler-badge {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #fde68a;
+}
+
+.spoiler-reveal-btn {
+    padding: 6px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(16, 185, 129, 0.6);
+    background: rgba(16, 185, 129, 0.22);
+    color: #6ee7b7;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.18s ease;
+}
+
+.spoiler-reveal-btn:hover {
+    background: rgba(16, 185, 129, 0.36);
+}
+
+.spoiler-box.is-revealed .review-text.is-spoiler-hidden {
+    filter: none !important;
+    -webkit-filter: none !important;
+    user-select: auto !important;
+    pointer-events: auto !important;
+}
+
+.spoiler-box.is-revealed .spoiler-overlay {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Abas do Painel Admin */
+.cc-mod-tabs {
+    display: flex;
+    gap: 8px;
+    margin: 12px 0 4px 0;
+}
+
+.cc-mod-tab {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04);
+    color: #9ca3af;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.cc-mod-tab.is-active {
+    background: rgba(16, 185, 129, 0.18);
+    border-color: rgba(16, 185, 129, 0.55);
+    color: #6ee7b7;
+}
+
+.cc-user-rank {
+    min-width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    color: #6ee7b7;
+    font-size: 0.8rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* Modal "Apoie o Veyra" + Ouvidoria */
+.vs-modal-card {
+    max-width: 560px;
+    max-height: 86vh;
+    overflow-y: auto;
+}
+
+.vs-body {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-top: 8px;
+    color: #d1d5db;
+    font-size: 0.92rem;
+    line-height: 1.55;
+}
+
+.vs-intro {
+    margin: 0;
+    color: #e5e7eb;
+}
+
+.vs-section {
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.vs-section h3 {
+    margin: 0 0 8px 0;
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: #6ee7b7;
+}
+
+.vs-section p {
+    margin: 0 0 10px 0;
+}
+
+.vs-list {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.vs-list strong {
+    color: #f3f4f6;
+}
+
+.vs-email-pill {
+    display: inline-block;
+    margin-bottom: 10px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #f3f4f6;
+    font-size: 0.85rem;
+    font-weight: 600;
+    user-select: all;
+}
+
+.vs-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.vs-btn-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+.vs-section-last {
+    padding-bottom: 4px;
 }

@@ -1,8 +1,6 @@
-/* =========================================================
-   LAYOUT.CSS — Splash screen, topo, menu lateral e mobile
-   ========================================================= */
+/* LAYOUT.CSS — Splash screen, topo, menu lateral e mobile */
 
-/* --- Tela de abertura (fundo claro para a logo original) --- */
+/* --- Tela de abertura --- */
 .splash-screen {
     position: fixed;
     inset: 0;
@@ -89,7 +87,7 @@
     display: inline-block;
 }
 
-/* --- Barra do topo (Desktop: 1 linha | Celular: 2 linhas) --- */
+/* --- Barra do topo --- */
 .top-bar {
     position: sticky;
     top: 0;
@@ -119,7 +117,7 @@
     object-fit: contain;
 }
 
-/* Troca automática da logo entre tema preto (padrão) e claro */
+/* Troca automática da logo entre tema preto e claro */
 .logo-light-theme {
     display: none;
 }
@@ -421,7 +419,7 @@ html[data-theme="light"] .logo-light-theme {
     }
 }
 
-/* --- Adaptação dedicada para celular --- */
+/* --- Adaptação para celular --- */
 @media (max-width: 640px) {
     .top-bar {
         flex-wrap: wrap;

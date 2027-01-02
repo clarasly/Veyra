@@ -1,6 +1,4 @@
-/* =========================================================
-   AUTH.JS — Firebase Auth (E-mail/Senha + Google) + Firestore
-   ========================================================= */
+/*  AUTH.JS — Firebase Auth (E-mail/Senha + Google) + Firestore */
 
 window.VeyraAuth = (function () {
     const storage = window.VeyraStorage || {

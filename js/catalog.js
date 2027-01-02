@@ -1,13 +1,9 @@
-/* =========================================================
-   CATALOG.JS — Busca automática de capas e obras
+/*  CATALOG.JS — Busca automática de capas e obras
    Filmes/Séries: TMDB | Livros: Google Books (+ Open Library)
-   Músicas: iTunes Search API (BR)
-   Reaproveitável nas resenhas e nos Favoritos do perfil.
-   ========================================================= */
+   Músicas: iTunes Search API (BR) + Banco da Comunidade (Firestore)  */
 
 window.VeyraCatalog = (function () {
     const CONFIG = {
-        // Cole aqui sua chave do TMDB (v3 API Key ou v4 Read Access Token)
         tmdbApiKey: 'eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiJmOGM5NDhhZGMxYmZlOTQzZDE5YTQxNmVjYzMxNzA4OSIsIm5iZiI6MTc5ODczODUyMi43ODgsInN1YiI6IjZiMzY5MjVhOWU0OTRkN2UyZjE0OTM4ZCIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.CaD4uvIIk_KoIf2m4eRKnQPPI9b0D3SlnYsI7w6l2MI',
         tmdbBaseUrl: 'https://api.themoviedb.org/3',
         tmdbImageBase: 'https://image.tmdb.org/t/p/w342',
@@ -16,6 +12,9 @@ window.VeyraCatalog = (function () {
     };
 
     const cache = new Map();
+    let customCache = [];
+    let customCacheLoaded = false;
+    let customListenerStarted = false;
 
     function normalizeText(raw) {
         return String(raw || '')
@@ -38,7 +37,6 @@ window.VeyraCatalog = (function () {
         return 'Obra';
     }
 
-    // Limpa espaços, quebras de linha, aspas extras ou "Bearer " duplicado
     function getCleanTmdbKey() {
         return String(CONFIG.tmdbApiKey || '')
             .replace(/[\r\n\t]+/g, '')
@@ -51,13 +49,20 @@ window.VeyraCatalog = (function () {
 
     function hasTmdbKey() {
         const key = getCleanTmdbKey();
-        return Boolean(key && key !== 'eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiJmOGM5NDhhZGMxYmZlOTQzZDE5YTQxNmVjYzMxNzA4OSIsIm5iZiI6MTc5ODczODUyMi43ODgsInN1YiI6IjZiMzY5MjVhOWU0OTRkN2UyZjE0OTM4ZCIsInNjb3BlcyI6WyJhcGxfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.CaD4uvIIk_KoIf2m4eRKnQPPI9b0D3SlnYsI7w6l2MI');
+        return Boolean(key);
     }
 
     function forceHttps(url) {
         if (!url || typeof url !== 'string') return '';
         const cleaned = url.trim().replace(/^http:\/\//i, 'https://');
         return cleaned.startsWith('https://') ? cleaned : '';
+    }
+
+    function isSafeCover(src) {
+        if (!src || typeof src !== 'string') return false;
+        const trimmed = src.trim();
+        if (/^data:image\/(jpeg|jpg|png|webp|gif);base64,/i.test(trimmed)) return true;
+        return Boolean(forceHttps(trimmed));
     }
 
     function sortWithCoverFirst(items) {
@@ -74,10 +79,111 @@ window.VeyraCatalog = (function () {
         return response.json();
     }
 
+    // --- BANCO DA COMUNIDADE (Firestore: custom_catalog) ---
+    function startCustomCatalogListener() {
+        if (customListenerStarted) return;
+        const fb = window.VeyraFirebase;
+        if (!fb || !fb.isConfigured || !fb.db) return;
+
+        customListenerStarted = true;
+        fb.db.collection('custom_catalog')
+            .orderBy('createdAt', 'desc')
+            .onSnapshot(
+                (snapshot) => {
+                    customCache = snapshot.docs.map((doc) => {
+                        const d = doc.data() || {};
+                        return {
+                            id: 'custom_' + doc.id,
+                            docId: doc.id,
+                            title: d.title || 'Sem título',
+                            subtitle: d.subtitle || getCategoryLabel(d.category),
+                            year: d.year || '',
+                            cover: d.cover || '',
+                            category: normalizeCategory(d.category),
+                            source: 'community',
+                            createdBy: d.createdBy || '',
+                            createdByName: d.createdByName || 'Comunidade',
+                            createdByHandle: d.createdByHandle || ''
+                        };
+                    });
+                    customCacheLoaded = true;
+                    cache.clear(); // Atualiza resultados em tempo real
+                    document.dispatchEvent(new CustomEvent('veyra:custom-catalog-updated'));
+                },
+                () => {
+                    customCacheLoaded = true;
+                }
+            );
+    }
+
+    function searchCustomCatalog(cat, query) {
+        startCustomCatalogListener();
+        const q = normalizeText(query);
+        if (!q || customCache.length === 0) return [];
+
+        return customCache.filter((item) => {
+            if (cat && item.category !== cat) return false;
+            const hay = normalizeText([item.title, item.subtitle, item.year].join(' '));
+            return hay.indexOf(q) !== -1;
+        });
+    }
+
+    async function addCustomWork({ category, title, subtitle, year, cover }) {
+        const fb = window.VeyraFirebase;
+        if (!fb || !fb.isConfigured || !fb.auth || !fb.auth.currentUser) {
+            throw new Error('Entre na sua conta para cadastrar uma obra.');
+        }
+
+        const cleanTitle = String(title || '').trim();
+        const cleanCat = normalizeCategory(category);
+        if (!cleanTitle || !cleanCat) {
+            throw new Error('Preencha a categoria e o título da obra.');
+        }
+
+        const safeCover = cover && isSafeCover(cover) ? cover.trim() : '';
+        const session = (window.VeyraStorage && window.VeyraStorage.getSession()) || {};
+
+        const docRef = await fb.db.collection('custom_catalog').add({
+            category: cleanCat,
+            title: cleanTitle,
+            subtitle: String(subtitle || '').trim() || getCategoryLabel(cleanCat),
+            year: String(year || '').trim().slice(0, 4),
+            cover: safeCover,
+            createdBy: fb.auth.currentUser.uid,
+            createdByName: session.name || 'Usuário Veyra',
+            createdByHandle: session.handle || '@usuario',
+            createdAt: fb.serverTimestamp()
+        });
+
+        cache.clear();
+        return {
+            id: 'custom_' + docRef.id,
+            docId: docRef.id,
+            title: cleanTitle,
+            subtitle: String(subtitle || '').trim() || getCategoryLabel(cleanCat),
+            year: String(year || '').trim().slice(0, 4),
+            cover: safeCover,
+            category: cleanCat,
+            source: 'community'
+        };
+    }
+
+    async function deleteCustomWork(docId) {
+        const fb = window.VeyraFirebase;
+        if (!fb || !fb.isConfigured || !fb.db || !docId) return;
+        await fb.db.collection('custom_catalog').doc(docId).delete();
+        cache.clear();
+    }
+
+    function getCustomWorks() {
+        startCustomCatalogListener();
+        return customCache.slice();
+    }
+
     // --- FILMES E SÉRIES (TMDB) ---
     function buildTmdbRequest(path, params) {
         if (!hasTmdbKey()) {
-            const err = new Error('Cole sua chave do TMDB em js/catalog.js para buscar filmes e séries. (Livros e músicas já funcionam!)');
+            const err = new Error('Cole sua chave do TMDB em js/catalog.js para buscar filmes e séries.');
             err.code = 'MISSING_TMDB_KEY';
             throw err;
         }
@@ -92,7 +198,6 @@ window.VeyraCatalog = (function () {
         });
 
         const headers = { Accept: 'application/json' };
-        // Detecta automaticamente token longo (v4) ou chave curta (v3)
         if (key.length > 60 || key.startsWith('eyJ')) {
             headers.Authorization = 'Bearer ' + key;
         } else {
@@ -118,7 +223,7 @@ window.VeyraCatalog = (function () {
         } catch (err) {
             if (err && err.name === 'AbortError') throw err;
             if (err && err.status === 401) {
-                throw new Error('Chave do TMDB inválida (erro 401). Confira se colou a Chave da API (v3, curta) ou o Token de Leitura (v4, longo) certinho em js/catalog.js.');
+                throw new Error('Chave do TMDB inválida (erro 401).');
             }
             if (err && err.status === 429) {
                 throw new Error('Muitas buscas seguidas no TMDB. Aguarde alguns segundos.');
@@ -151,7 +256,7 @@ window.VeyraCatalog = (function () {
         return sortWithCoverFirst(mapped).slice(0, CONFIG.limit);
     }
 
-    // --- LIVROS (Google Books com prioridade em PT + fallback Open Library) ---
+    // --- LIVROS (Google Books + fallback Open Library) ---
     function mapGoogleBookItem(item, langRestrict) {
         const info = item.volumeInfo || {};
         const rawThumb =
@@ -179,9 +284,7 @@ window.VeyraCatalog = (function () {
             maxResults: '12',
             printType: 'books'
         });
-        if (langRestrict) {
-            params.set('langRestrict', langRestrict);
-        }
+        if (langRestrict) params.set('langRestrict', langRestrict);
 
         const data = await fetchJson('https://www.googleapis.com/books/v1/volumes?' + params.toString(), { signal });
         const items = Array.isArray(data && data.items) ? data.items : [];
@@ -200,9 +303,7 @@ window.VeyraCatalog = (function () {
                 }
                 const existingScore = (String(existing.lang || '').startsWith('pt') ? 2 : 0) + (existing.cover ? 1 : 0);
                 const nextScore = (String(book.lang || '').startsWith('pt') ? 2 : 0) + (book.cover ? 1 : 0);
-                if (nextScore > existingScore) {
-                    byKey.set(key, book);
-                }
+                if (nextScore > existingScore) byKey.set(key, book);
             });
         });
         return Array.from(byKey.values());
@@ -212,10 +313,7 @@ window.VeyraCatalog = (function () {
         return items.slice().sort((a, b) => {
             const aPt = String(a.lang || '').startsWith('pt') ? 1 : 0;
             const bPt = String(b.lang || '').startsWith('pt') ? 1 : 0;
-            // Ordem: PT com capa -> outro idioma com capa -> PT sem capa -> sem capa
-            const aScore = (a.cover ? 2 : 0) + aPt;
-            const bScore = (b.cover ? 2 : 0) + bPt;
-            return bScore - aScore;
+            return ((b.cover ? 2 : 0) + bPt) - ((a.cover ? 2 : 0) + aPt);
         });
     }
 
@@ -229,22 +327,15 @@ window.VeyraCatalog = (function () {
         const data = await fetchJson('https://openlibrary.org/search.json?' + params.toString(), { signal });
         const docs = Array.isArray(data && data.docs) ? data.docs : [];
 
-        const mapped = docs.map((doc) => {
-            const cover = doc.cover_i
-                ? 'https://covers.openlibrary.org/b/id/' + doc.cover_i + '-M.jpg'
-                : '';
-            const authors = Array.isArray(doc.author_name) ? doc.author_name.slice(0, 2).join(', ') : '';
-
-            return {
-                id: 'ol_' + (doc.key || Math.random().toString(36).slice(2)),
-                title: doc.title || 'Sem título',
-                subtitle: authors || 'Livro',
-                year: doc.first_publish_year ? String(doc.first_publish_year) : '',
-                cover: forceHttps(cover),
-                category: 'livro',
-                source: 'openlibrary'
-            };
-        });
+        const mapped = docs.map((doc) => ({
+            id: 'ol_' + (doc.key || Math.random().toString(36).slice(2)),
+            title: doc.title || 'Sem título',
+            subtitle: Array.isArray(doc.author_name) ? doc.author_name.slice(0, 2).join(', ') : 'Livro',
+            year: doc.first_publish_year ? String(doc.first_publish_year) : '',
+            cover: forceHttps(doc.cover_i ? 'https://covers.openlibrary.org/b/id/' + doc.cover_i + '-M.jpg' : ''),
+            category: 'livro',
+            source: 'openlibrary'
+        }));
 
         return sortWithCoverFirst(mapped).slice(0, CONFIG.limit);
     }
@@ -259,8 +350,7 @@ window.VeyraCatalog = (function () {
             if (err && err.name === 'AbortError') throw err;
         }
 
-        const ptWithCover = ptItems.filter((b) => Boolean(b.cover));
-        if (ptWithCover.length < 4) {
+        if (ptItems.filter((b) => Boolean(b.cover)).length < 4) {
             try {
                 globalItems = await fetchGoogleBooks(query, '', signal);
             } catch (err) {
@@ -334,7 +424,7 @@ window.VeyraCatalog = (function () {
         return sortWithCoverFirst(mapped).slice(0, CONFIG.limit);
     }
 
-    // --- FUNÇÃO PRINCIPAL ---
+    // --- FUNÇÃO PRINCIPAL (APIs oficiais + Banco da Comunidade) ---
     async function search(category, rawQuery, options) {
         const query = String(rawQuery || '').trim();
         const cat = normalizeCategory(category);
@@ -342,26 +432,51 @@ window.VeyraCatalog = (function () {
 
         if (query.length < 2) return [];
 
+        const communityHits = searchCustomCatalog(cat, query);
         const cacheKey = cat + ':' + normalizeText(query);
+
+        let apiResults = [];
         if (cache.has(cacheKey)) {
-            return cache.get(cacheKey);
+            apiResults = cache.get(cacheKey);
+        } else {
+            try {
+                if (cat === 'filme' || cat === 'serie') {
+                    apiResults = await searchTmdb(cat, query, signal);
+                } else if (cat === 'livro') {
+                    apiResults = await searchBooks(query, signal);
+                } else if (cat === 'musica') {
+                    apiResults = await searchMusic(query, signal);
+                }
+                cache.set(cacheKey, apiResults);
+            } catch (err) {
+                if (err && err.name === 'AbortError') throw err;
+                // Se a API falhar mas existir na comunidade, retorna o da comunidade
+                if (communityHits.length === 0) throw err;
+            }
         }
 
-        let results = [];
-        if (cat === 'filme' || cat === 'serie') {
-            results = await searchTmdb(cat, query, signal);
-        } else if (cat === 'livro') {
-            results = await searchBooks(query, signal);
-        } else if (cat === 'musica') {
-            results = await searchMusic(query, signal);
-        }
+        // Junta comunidade primeiro + API oficial sem duplicar
+        const seen = new Set();
+        const merged = [];
+        communityHits.concat(apiResults).forEach((item) => {
+            const key = normalizeText(item.title) + '|' + normalizeText(item.category);
+            if (!seen.has(key)) {
+                seen.add(key);
+                merged.push(item);
+            }
+        });
 
-        cache.set(cacheKey, results);
-        return results;
+        return merged.slice(0, CONFIG.limit + 4);
     }
+
+    // Inicia listener assim que o Firebase carregar
+    setTimeout(startCustomCatalogListener, 400);
 
     return {
         search,
+        addCustomWork,
+        deleteCustomWork,
+        getCustomWorks,
         hasTmdbKey,
         normalizeCategory,
         getCategoryLabel

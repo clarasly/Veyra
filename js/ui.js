@@ -1,6 +1,4 @@
-/* =========================================================
-   UI.JS — Splash screen, menu lateral, telas, modais, tema e toasts
-   ========================================================= */
+/* UI.JS — Splash screen, menu lateral, telas, modais, tema e toasts */
 
 window.VeyraUI = (function () {
     const storage = window.VeyraStorage || {
@@ -42,7 +40,7 @@ window.VeyraUI = (function () {
         }, 2500);
     }
 
-    // Helpers de estrelas (SVG simétrico para cortar exatamente no meio)
+    // Helpers de estrelas
     function createStarSvg() {
         const ns = 'http://www.w3.org/2000/svg';
         const svg = document.createElementNS(ns, 'svg');
@@ -74,7 +72,7 @@ window.VeyraUI = (function () {
         return numText + (val <= 1 ? ' estrela' : ' estrelas');
     }
 
-    // 1. Tema (padrão é 'dark')
+    // 1. Tema 
     function applyTheme(theme) {
         const safeTheme = theme === 'light' ? 'light' : 'dark';
         html.dataset.theme = safeTheme;
@@ -91,7 +89,7 @@ window.VeyraUI = (function () {
         body.classList.toggle('no-scroll', drawerOpen || modalOpen);
     }
 
-    // 2. Menu lateral (Drawer)
+    // 2. Menu lateral 
     function openDrawer() {
         const drawer = document.getElementById('side-drawer');
         const overlay = document.getElementById('drawer-overlay');
@@ -202,7 +200,7 @@ window.VeyraUI = (function () {
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // 6. Avisos rápidos (Toasts)
+    // 6. Avisos rápidos 
     function toast(message) {
         const container = document.getElementById('toast-container');
         if (!container || !message) return;
@@ -255,7 +253,7 @@ window.VeyraUI = (function () {
         if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
         if (overlay) overlay.addEventListener('click', closeDrawer);
 
-        // Tecla Esc fecha drawer e modais
+        // Tecla Esc 
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 closeDrawer();
@@ -290,7 +288,7 @@ window.VeyraUI = (function () {
             });
         }
 
-        // Fechar modais (X, Cancelar ou clique no fundo escuro)
+        // Fechar modais 
         document.querySelectorAll('.modal-backdrop').forEach((modal) => {
             const closeX = modal.querySelector('.modal-close');
             const cancelBtn = modal.querySelector('.modal-cancel');
@@ -311,7 +309,7 @@ window.VeyraUI = (function () {
             });
         });
 
-        // Aviso apenas nos botões que ainda não ganharam módulo próprio
+        // Aviso apenas nos botões que ainda não tem módulo próprio
         const activeModalIds = new Set(['open-auth-btn', 'open-review-btn', 'edit-profile-btn']);
         document.querySelectorAll('[data-placeholder]').forEach((trigger) => {
             if (activeModalIds.has(trigger.id)) return;
@@ -322,7 +320,7 @@ window.VeyraUI = (function () {
             });
         });
 
-        // Abas do modal de autenticação
+        // Abas de autenticação
         const tabLogin = document.getElementById('tab-login');
         const tabRegister = document.getElementById('tab-register');
         const toForgotBtn = document.getElementById('to-forgot-btn');
@@ -333,7 +331,7 @@ window.VeyraUI = (function () {
         if (toForgotBtn) toForgotBtn.addEventListener('click', (e) => { e.preventDefault(); switchAuthTab('forgot'); });
         if (backToLogin) backToLogin.addEventListener('click', (e) => { e.preventDefault(); switchAuthTab('login'); });
 
-        // Estrelas clicáveis com meia estrela (0,5 a 5,0)
+        // Estrelas 
         const starPicker = document.getElementById('star-picker');
         if (starPicker) {
             starPicker.setAttribute('aria-label', 'Avaliação de 0,5 a 5 estrelas');

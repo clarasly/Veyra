@@ -1,10 +1,6 @@
-/* =========================================================
-   FIREBASE-CONFIG.JS — Conexão com Auth e Firestore
-   ========================================================= */
+/* FIREBASE-CONFIG.JS — Conexão com Auth e Firestore */
 
 window.VeyraFirebase = (function () {
-    // Apague este bloco inteiro e cole o seu const firebaseConfig = { ... };
-    // For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
   apiKey: "AIzaSyD0E8Xtnf9JsbtPab4sidGQt-qGzphC5EU",
   authDomain: "veyra-ddc17.firebaseapp.com",

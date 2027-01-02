@@ -10,14 +10,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&display=swap" rel="stylesheet">
 
-    <!-- CSS dividido por responsabilidade -->
+    <!-- CSS dividido -->
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/layout.css">
     <link rel="stylesheet" href="css/components.css">
 </head>
 <body>
 
-    <!-- Tela de abertura (2,5s + transição suave de 0,8s) -->
+    <!-- Abertura -->
     <div id="splash-screen" class="splash-screen" aria-label="Carregando Veyra">
         <div class="splash-content">
             <img src="img/logo-veyra-original.png" alt="Veyra" class="brand-logo splash-logo">
@@ -29,7 +29,7 @@
         </div>
     </div>
 
-    <!-- Barra do topo (no celular a busca desce para a 2ª linha) -->
+    <!-- Topo -->
     <header class="top-bar">
         <a href="#feed" id="logo-home" class="logo-wrapper" data-view="feed-view" aria-label="Ir para o início">
     <img src="img/logo-veyra-dark-mode.png" alt="Veyra" class="brand-logo header-logo logo-dark-theme">
@@ -56,10 +56,10 @@
         </button>
     </header>
 
-    <!-- Fundo escuro atrás do menu lateral -->
+    <!-- Fundo escuro(atrás menu lateral) -->
     <div class="drawer-overlay" id="drawer-overlay" aria-hidden="true"></div>
 
-    <!-- Menu lateral (Drawer) -->
+    <!-- Menu lateral -->
     <aside class="side-drawer" id="side-drawer" aria-label="Menu principal" aria-hidden="true">
         <div class="drawer-header">
             <h2 class="drawer-title">Menu</h2>
@@ -105,7 +105,7 @@
 
             <div class="drawer-divider"></div>
 
-            <!-- Visível quando NÃO está logado -->
+            <!-- Visível não logados -->
             <button type="button" class="drawer-item" id="open-auth-btn" data-placeholder="Botão Entrar funcionando! O modal chega no Bloco 2.">
                 <svg class="drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
@@ -115,7 +115,7 @@
                 <span>Entrar / Criar Conta</span>
             </button>
 
-            <!-- Visível quando JÁ está logado -->
+            <!-- Visível já logados -->
             <button type="button" class="drawer-item danger is-hidden" id="logout-btn">
                 <svg class="drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
@@ -127,10 +127,10 @@
         </nav>
     </aside>
 
-    <!-- Conteúdo principal -->
+    <!-- principal -->
     <main class="main-container">
 
-        <!-- TELA 1: FEED -->
+        <!-- FEED -->
         <section id="feed-view" class="view active" aria-labelledby="feed-heading">
             <div class="view-header">
                 <div>
@@ -162,7 +162,7 @@
             </div>
         </section>
 
-        <!-- TELA 2: MEU PERFIL -->
+        <!-- MEU PERFIL -->
         <section id="profile-view" class="view" aria-labelledby="profile-name">
             <div class="profile-card">
                 <div class="profile-header">
@@ -239,7 +239,7 @@
             </div>
         </section>
 
-        <!-- TELA 3: CONFIGURAÇÕES -->
+        <!-- CONFIGURAÇÕES -->
         <section id="settings-view" class="view" aria-labelledby="settings-heading">
             <div class="view-header">
                 <div>
@@ -269,22 +269,20 @@
                     Dados e pôsteres de filmes e séries fornecidos pelo TMDB. Este projeto utiliza a API do TMDB, mas não é endossado nem certificado pelo TMDB.
                 </p>
                     <div class="setting-text">
-                        <strong class="setting-label">Veyra 2.0</strong>
-                        <span class="setting-desc">Bloco 1.1: tema preto padrão, logo maior e ajuste para celular.</span>
+                        <strong class="setting-label">Veyra</strong>
+                        <span class="setting-desc">Bloco 1: tema preto padrão, logo maior comajuste para celular.</span>
                     </div>
-                    <span class="version-badge">v2.0 · B1</span>
+                    <span class="version-badge">v1.0 · B1</span>
                 </div>
             </div>
         </section>
 
     </main>
 
-    <!-- Avisos rápidos (toasts) -->
+    <!-- Avisos rápidos  -->
     <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
-    <!-- =========================================================
-         MODAL 1: AUTENTICAÇÃO (ENTRAR / CADASTRAR / RECUPERAR)
-         ========================================================= -->
+    <!--  MODAL 1: AUTENTICAÇÃO  -->
     <div id="auth-modal" class="modal-backdrop" aria-hidden="true">
         <div class="modal-content auth-modal-box" role="dialog" aria-modal="true" aria-label="Autenticação">
             <button type="button" class="modal-close" aria-label="Fechar">
@@ -299,7 +297,7 @@
                 <button type="button" class="auth-tab" id="tab-register" role="tab" aria-selected="false">Criar conta</button>
             </div>
 
-            <!-- Formulário: Entrar -->
+            <!-- Forms Entrar -->
             <form id="login-form" class="auth-form active">
                 <div class="form-group">
                     <label for="login-email">E-mail ou @usuario</label>
@@ -316,7 +314,7 @@
                 <button type="submit" class="btn-primary w-full">Entrar na comunidade</button>
             </form>
 
-            <!-- Formulário: Criar Conta -->
+            <!-- Forms: Criar Conta -->
             <form id="register-form" class="auth-form">
                 <div class="form-group">
                     <label for="reg-name">Nome completo</label>
@@ -338,7 +336,7 @@
                 <button type="submit" class="btn-primary w-full">Criar minha conta</button>
             </form>
 
-            <!-- Formulário: Recuperar Senha -->
+            <!-- Forms: Recuperar Senha -->
             <form id="forgot-form" class="auth-form">
                 <h3 class="auth-subtitle">Recuperar senha</h3>
                 <p class="auth-desc">Digite seu e-mail cadastrado para receber as instruções de redefinição.</p>
@@ -353,9 +351,7 @@
         </div>
     </div>
 
-    <!-- =========================================================
-         MODAL 2: NOVA RESENHA (ESTRELAS E CATEGORIA)
-         ========================================================= -->
+    <!-- MODAL 2: NOVA RESENHA -->
     <div id="review-modal" class="modal-backdrop" aria-hidden="true">
         <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="review-modal-title">
             <button type="button" class="modal-close" aria-label="Fechar">
@@ -444,6 +440,13 @@
                     <textarea id="review-text" required rows="5" placeholder="O que você achou dessa obra? Escreva livremente..."></textarea>
                 </div>
 
+                <div class="form-group">
+    <label class="spoiler-checkbox-row" for="review-spoiler">
+        <input type="checkbox" id="review-spoiler">
+        <span>Esta resenha contém spoiler</span>
+    </label>
+</div>
+
                 <div class="modal-footer">
                     <button type="button" class="btn-secondary modal-cancel">Cancelar</button>
                     <button type="submit" class="btn-primary">Publicar resenha</button>
@@ -451,9 +454,7 @@
             </form>
         </div>
     </div>
-<!-- =========================================================
-         MODAL 3: EDITAR PERFIL (AVATAR, NOME, @ E BIO)
-         ========================================================= -->
+<!-- MODAL 3: EDITAR PERFIL -->
     <div id="edit-profile-modal" class="modal-backdrop" aria-hidden="true">
         <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="edit-profile-title">
             <button type="button" class="modal-close" aria-label="Fechar">
@@ -506,7 +507,7 @@
         </div>
     </div>
 
-    <!-- Scripts em ordem fixa -->
+    <!-- Scripts -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -514,6 +515,9 @@
     <script src="js/firebase-config.js"></script>
     <script src="js/ui.js"></script>
     <script src="js/catalog.js"></script>
+    <script src="js/community-catalog.js"></script>
+    <script src="js/support-modal.js"></script>
+    <script src="js/legal-modal.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/profile.js?v=2.1"></script>
     <script src="js/feed.js"></script>
